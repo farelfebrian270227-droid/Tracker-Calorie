@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>CalorieTracker</title>
+<style>
+:root{
+  --bg:#0b1220;--panel:#121d2e;--panel2:#18263a;--line:#26364c;
+  --text:#edf4ff;--muted:#9aabc1;--green:#62d6a5;--blue:#75a9ff;
+  --orange:#ffbd69;--red:#ff8585;--radius:18px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:radial-gradient(circle at 10% 0%,#172943 0,#0b1220 42%);
+  color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.5;
+}
+.wrap{width:min(100% - 28px,900px);margin:24px auto 50px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#62d6a5,#75a9ff);display:grid;place-items:center;color:#0b1220;font-size:23px;font-weight:900}
+h1{font-size:23px;margin:0;letter-spacing:-.5px}
+.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.pill{border:1px solid var(--line);padding:7px 10px;border-radius:30px;color:var(--muted);font-size:11px}
+.panel{background:rgba(18,29,46,.94);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:14px 0;box-shadow:0 12px 32px #0002}
+h2{font-size:16px;margin:0 0 5px}
+h3{font-size:13px;margin:0 0 10px}
+.muted{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}
+input,select,textarea{
+ width:100%;background:#0d1726;color:var(--text);border:1px solid #30435c;
+ border-radius:11px;padding:12px;font:inherit;font-size:14px;outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #75a9ff20}
+textarea{min-height:112px;resize:vertical}
+.field{min-width:0}
+.goal-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.goal-option{position:relative}
+.goal-option input{position:absolute;opacity:0;pointer-events:none}
+.goal-option span{display:block;text-align:center;border:1px solid var(--line);border-radius:12px;padding:11px 5px;font-size:12px;color:var(--muted);cursor:pointer}
+.goal-option input:checked+span{border-color:var(--green);background:#62d6a51a;color:var(--green)}
+button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:14px;cursor:pointer}
+.primary{background:var(--green);color:#082018;width:100%;margin-top:12px}
+.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.danger{color:var(--red);background:#ff85851a;border:1px solid #ff858540}
+.stat{background:#0d1726;border:1px solid var(--line);border-radius:14px;padding:13px}
+.stat small{display:block;color:var(--muted);font-size:11px}
+.stat strong{display:block;font-size:22px;margin-top:4px;letter-spacing:-.5px}
+.stat em{font-size:11px;color:var(--muted);font-style:normal}
+.progress{height:10px;background:#26364c;border-radius:20px;overflow:hidden;margin:12px 0 6px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:20px;transition:width .3s}
+.food-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.food-row:last-child{border-bottom:0}
+.food-row small{display:block;color:var(--muted);font-size:11px}
+.food-kcal{white-space:nowrap;font-weight:700;color:var(--green)}
+.tip{padding:13px;border:1px solid var(--line);border-radius:13px;background:#0d1726;margin-top:9px}
+.tip strong{font-size:13px;display:block;margin-bottom:4px}
+.tip p{font-size:12px;color:var(--muted);margin:0}
+.tag{display:inline-block;font-size:10px;padding:4px 7px;border-radius:20px;background:#75a9ff1c;color:var(--blue);margin:2px 3px 2px 0}
+.note{font-size:11px;color:var(--muted);line-height:1.55}
+.hidden{display:none}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{flex:1}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:15px 5px}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+@media(max-width:560px){
+ .wrap{width:min(100% - 20px,900px);margin-top:14px}
+ .panel{padding:15px}
+ .grid3{grid-template-columns:1fr 1fr}
+ h1{font-size:20px}
+ .pill{display:none}
+}
+@media(max-width:360px){.grid,.grid3{grid-template-columns:1fr}.goal-options{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand">
+  <div class="logo">⌁</div>
+  <div><h1>CalorieTracker</h1><div class="sub">Catat makan. Pahami kebutuhan energi.</div></div>
+ </div>
+ <div class="pill">OFFLINE • TANPA AI</div>
+</header>
+
+<section class="panel">
+ <h2>Profil tubuh</h2>
+ <p class="muted">Isi data dasar untuk memperkirakan kebutuhan kalori harian.</p>
+ <div class="grid">
+  <div class="field"><label for="age">Usia (tahun)</label><input id="age" type="number" min="15" max="100" placeholder="Contoh: 20"></div>
+  <div class="field"><label for="sex">Jenis kelamin biologis</label><select id="sex"><option value="male">Pria</option><option value="female">Wanita</option></select></div>
+  <div class="field"><label for="height">Tinggi badan (cm)</label><input id="height" type="number" min="100" max="230" placeholder="Contoh: 165"></div>
+  <div class="field"><label for="weight">Berat badan (kg)</label><input id="weight" type="number" min="30" max="300" step=".1" placeholder="Contoh: 55"></div>
+ </div>
+ <div class="field" style="margin-top:12px">
+  <label for="activity">Aktivitas harian di luar olahraga terencana</label>
+  <select id="activity">
+   <option value="1.2">Jarang bergerak / banyak duduk</option>
+   <option value="1.375">Ringan (aktivitas ringan 1–3 hari/minggu)</option>
+   <option value="1.55" selected>Sedang (aktivitas 3–5 hari/minggu)</option>
+   <option value="1.725">Tinggi (aktivitas berat 6–7 hari/minggu)</option>
+  </select>
+ </div>
+ <hr>
+ <h3>Tujuan berat badan</h3>
+ <div class="goal-options">
+  <label class="goal-option"><input type="radio" name="goal" value="lose"><span>↓ Menurunkan</span></label>
+  <label class="goal-option"><input type="radio" name="goal" value="maintain" checked><span>＝ Mempertahankan</span></label>
+  <label class="goal-option"><input type="radio" name="goal" value="gain"><span>↑ Menaikkan</span></label>
+ </div>
+ <button class="primary" id="calculateProfile">Hitung kebutuhan kalori</button>
+ <p class="note">Estimasi memakai rumus Mifflin–St Jeor dan faktor aktivitas. Hasil bukan diagnosis atau pengganti saran tenaga kesehatan.</p>
+</section>
+
+<section class="panel">
+ <h2>Menu makanan hari ini</h2>
+ <p class="muted">Tulis makanan dan porsinya. Pisahkan beberapa menu dengan koma atau baris baru.</p>
+ <textarea id="foodInput" placeholder="Contoh:&#10;Nasi putih 1 piring&#10;Telur rebus 2 butir&#10;Ayam bakar 1 potong&#10;Pisang 1 buah"></textarea>
+ <button class="primary" id="analyzeFood">Hitung kalori makanan</button>
+ <p class="note">Pengenalan makanan menggunakan kamus sederhana bawaan, bukan AI. Nama makanan yang tidak dikenali akan ditandai agar kamu bisa menambahkan estimasi manual.</p>
+ <div id="foodResults" class="hidden">
+  <hr><h3>Hasil estimasi makanan</h3>
+  <div id="foodList"></div>
+  <div class="actions">
+   <button class="secondary" id="addFoods">Simpan ke catatan hari ini</button>
+   <button class="secondary" id="clearInput">Bersihkan</button>
+  </div>
+ </div>
+</section>
+
+<section class="panel">
+ <h2>Ringkasan hari ini</h2>
+ <div class="grid3" style="margin-top:12px">
+  <div class="stat"><small>Kalori masuk</small><strong id="eaten">0</strong><em>kcal</em></div>
+  <div class="stat"><small>Target harian</small><strong id="target">—</strong><em>kcal</em></div>
+  <div class="stat"><small>Sisa menuju target</small><strong id="remaining">—</strong><em>kcal</em></div>
+ </div>
+ <div class="progress"><div id="progressBar"></div></div>
+ <div class="muted" id="progressText">Isi profil dan catat makanan untuk melihat progres.</div>
+ <div id="diary" style="margin-top:12px"></div>
+ <div class="actions"><button class="secondary danger" id="resetDay">Hapus catatan hari ini</button></div>
+</section>
+
+<section class="panel">
+ <h2>Aktivitas & kebutuhan energi</h2>
+ <p class="muted">Pilih aktivitas untuk melihat perkiraan energi yang digunakan. Nilai berubah menurut berat badan dan durasi.</p>
+ <div class="grid">
+  <div class="field"><label for="exercise">Aktivitas</label>
+   <select id="exercise">
+    <option value="3.5">Jalan santai</option><option value="4.3">Jalan cepat</option>
+    <option value="7.0">Jogging ringan</option><option value="8.3">Lari sedang</option>
+    <option value="6.0">Bersepeda santai</option><option value="6.0">Berenang santai</option>
+    <option value="3.5">Latihan beban</option><option value="5.5">Senam / aerobik ringan</option>
+    <option value="10">Lompat tali</option>
+   </select>
+  </div>
+  <div class="field"><label for="duration">Durasi (menit)</label><input id="duration" type="number" min="1" max="600" value="30"></div>
+ </div>
+ <button class="primary" id="calculateExercise">Hitung energi aktivitas</button>
+ <div class="tip"><strong id="exerciseResult">Perkiraan energi: —</strong><p id="exerciseAdvice">Masukkan profil berat badan, pilih aktivitas, lalu hitung.</p></div>
+ <p class="note">Kalori aktivitas adalah estimasi kasar berbasis MET. Jangan merasa wajib membakar semua kalori makanan lewat olahraga. Tubuh juga memakai energi untuk bernapas, berpikir, menjaga suhu, dan fungsi organ.</p>
+</section>
+
+<section class="panel">
+ <h2>Tips sesuai tujuan</h2>
+ <div id="goalTips" class="tip"><strong>Mulai dari profil tubuh</strong><p>Hitung kebutuhan kalori untuk mendapatkan saran yang lebih relevan.</p></div>
+ <div class="tip"><strong>Prinsip sederhana</strong><p>Perubahan berat badan dipengaruhi pola makan, aktivitas, tidur, konsistensi, dan kondisi kesehatan. Lihat tren beberapa minggu, bukan satu hari saja.</p></div>
+</section>
+
+<footer>CalorieTracker • Estimasi edukatif • Data disimpan di browser perangkat ini</footer>
+</div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   DATABASE MAKANAN
+   Angka adalah perkiraan per porsi yang umum.
+   ========================================================= */
+const foods = [
+ {keys:["nasi putih","nasi"],name:"Nasi putih",kcal:260,unit:"1 piring sedang"},
+ {keys:["nasi merah"],name:"Nasi merah",kcal:215,unit:"1 piring"},
+ {keys:["telur rebus","telur"],name:"Telur rebus",kcal:78,unit:"1 butir"},
+ {keys:["telur dadar","omelet"],name:"Telur dadar",kcal:150,unit:"1 porsi"},
+ {keys:["ayam geprek"],name:"Ayam geprek",kcal:400,unit:"1 potong/porsi"},
+ {keys:["ayam bakar"],name:"Ayam bakar",kcal:250,unit:"1 potong"},
+ {keys:["ayam goreng"],name:"Ayam goreng",kcal:280,unit:"1 potong"},
+ {keys:["dada ayam","ayam rebus"],name:"Dada ayam",kcal:165,unit:"100 gram"},
+ {keys:["ikan goreng"],name:"Ikan goreng",kcal:220,unit:"1 potong"},
+ {keys:["ikan bakar"],name:"Ikan bakar",kcal:190,unit:"1 potong"},
+ {keys:["tempe goreng"],name:"Tempe goreng",kcal:120,unit:"2 potong"},
+ {keys:["tempe"],name:"Tempe",kcal:95,unit:"2 potong"},
+ {keys:["tahu goreng"],name:"Tahu goreng",kcal:100,unit:"2 potong"},
+ {keys:["tahu"],name:"Tahu",kcal:80,unit:"2 potong"},
+ {keys:["mie instan","mi instan","indomie","mie goreng"],name:"Mi instan",kcal:380,unit:"1 bungkus"},
+ {keys:["mie ayam","mi ayam"],name:"Mi ayam",kcal:450,unit:"1 mangkuk"},
+ {keys:["soto ayam"],name:"Soto ayam",kcal:300,unit:"1 mangkuk"},
+ {keys:["bakso"],name:"Bakso",kcal:350,unit:"1 mangkuk"},
+ {keys:["gado-gado","gado gado"],name:"Gado-gado",kcal:350,unit:"1 porsi"},
+ {keys:["rendang"],name:"Rendang",kcal:250,unit:"1 potong"},
+ {keys:["ayam rica"],name:"Ayam rica-rica",kcal:270,unit:"1 porsi"},
+ {keys:["sayur sop","sop sayur"],name:"Sayur sop",kcal:100,unit:"1 mangkuk"},
+ {keys:["kangkung"],name:"Tumis kangkung",kcal:120,unit:"1 porsi"},
+ {keys:["pisang"],name:"Pisang",kcal:105,unit:"1 buah sedang"},
+ {keys:["apel"],name:"Apel",kcal:95,unit:"1 buah sedang"},
+ {keys:["jeruk"],name:"Jeruk",kcal:60,unit:"1 buah"},
+ {keys:["pepaya"],name:"Pepaya",kcal:60,unit:"100 gram"},
+ {keys:["roti tawar"],name:"Roti tawar",kcal:80,unit:"1 lembar"},
+ {keys:["roti coklat"],name:"Roti cokelat",kcal:180,unit:"1 buah"},
+ {keys:["susu full cream"],name:"Susu full cream",kcal:150,unit:"1 gelas"},
+ {keys:["susu"],name:"Susu",kcal:120,unit:"1 gelas"},
+ {keys:["kopi susu"],name:"Kopi susu",kcal:120,unit:"1 gelas"},
+ {keys:["kopi hitam"],name:"Kopi hitam",kcal:5,unit:"1 cangkir"},
+ {keys:["martabak manis"],name:"Martabak manis",kcal:350,unit:"1 potong"},
+ {keys:["siomay"],name:"Siomay",kcal:400,unit:"1 porsi"},
+ {keys:["pempek"],name:"Pempek",kcal:300,unit:"1 porsi"},
+ {keys:["sate ayam"],name:"Sate ayam",kcal:280,unit:"5 tusuk"},
+ {keys:["kentang goreng"],name:"Kentang goreng",kcal:300,unit:"1 porsi"},
+ {keys:["ubi rebus"],name:"Ubi rebus",kcal:150,unit:"1 buah sedang"},
+ {keys:["bubur ayam"],name:"Bubur ayam",kcal:300,unit:"1 mangkuk"}
+];
+
+/* =========================================================
+   STATE DAN UTILITAS
+   ========================================================= */
+const $ = id => document.getElementById(id);
+let pendingFoods = [];
+let dailyFoods = loadDiary();
+
+function todayKey(){
+ const d=new Date();
+ return "calorieTracker-"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+function loadDiary(){
+ try{return JSON.parse(localStorage.getItem(todayKey())||"[]");}
+ catch(error){return [];}
+}
+function saveDiary(){
+ localStorage.setItem(todayKey(),JSON.stringify(dailyFoods));
+}
+function numberValue(id){
+ return Number($(id).value);
+}
+function formatNumber(value){
+ return Math.round(value).toLocaleString("id-ID");
+}
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[char]));
+}
+
+/* =========================================================
+   KALKULASI KEBUTUHAN KALORI
+   ========================================================= */
+function getProfile(){
+ const age=numberValue("age");
+ const height=numberValue("height");
+ const weight=numberValue("weight");
+ const sex=$("sex").value;
+ const activity=numberValue("activity");
+ if(!age||!height||!weight||age<15||height<100||weight<30){
+  alert("Lengkapi usia, tinggi, dan berat badan dengan angka yang valid.");
+  return null;
+ }
+ return {age,height,weight,sex,activity};
+}
+function calculateBMR(profile){
+ const base=10*profile.weight+6.25*profile.height-5*profile.age;
+ return profile.sex==="male"?base+5:base-161;
+}
+function getGoal(){
+ return document.querySelector('input[name="goal"]:checked').value;
+}
+function calculateTarget(tdee,goal){
+ if(goal==="lose")return tdee-300;
+ if(goal==="gain")return tdee+250;
+ return tdee;
+}
+function goalName(goal){
+ if(goal==="lose")return "menurunkan berat badan";
+ if(goal==="gain")return "menaikkan berat badan";
+ return "mempertahankan berat badan";
+}
+let currentProfile=null;
+let currentTDEE=0;
+let currentTarget=0;
+
+function updateProfile(){
+ const profile=getProfile();
+ if(!profile)return;
+ currentProfile=profile;
+ const bmr=calculateBMR(profile);
+ currentTDEE=bmr*profile.activity;
+ currentTarget=calculateTarget(currentTDEE,getGoal());
+ $("target").textContent=formatNumber(currentTarget);
+ renderSummary();
+ renderTips();
+ $("progressText").textContent="Target kalori disesuaikan untuk "+goalName(getGoal())+".";
+}
+
+/* =========================================================
+   PARSER MAKANAN SEDERHANA
+   ========================================================= */
+function splitFoodText(text){
+ return text.split(/[\n,;]+/).map(part=>part.trim()).filter(Boolean);
+}
+function findFood(line){
+ const lower=line.toLowerCase();
+ return foods.find(food=>food.keys.some(key=>lower.includes(key)));
+}
+function detectQuantity(line){
+ const lower=line.toLowerCase();
+ const match=lower.match(/(\d+(?:[.,]\d+)?)/);
+ if(!match)return 1;
+ let amount=Number(match[1].replace(",","."));
+ if(!Number.isFinite(amount)||amount<=0)return 1;
+ if(/\b(gram|gr|g)\b/.test(lower))return amount/100;
+ if(/\b(kg|kilo)\b/.test(lower))return amount*10;
+ return amount;
+}
+function analyzeFoodText(){
+ const lines=splitFoodText($("foodInput").value);
+ if(lines.length===0){
+  alert("Tulis dulu makanan yang kamu konsumsi hari ini.");
+  return;
+ }
+ pendingFoods=lines.map(line=>{
+  const found=findFood(line);
+  if(!found)return {name:line,kcal:0,quantity:1,unit:"belum dikenali",unknown:true};
+  const quantity=detectQuantity(line);
+  return {
+   name:found.name,kcal:Math.round(found.kcal*quantity),
+   quantity,unit:found.unit,unknown:false,original:line
+  };
+ });
+ renderPending();
+}
+function renderPending(){
+ $("foodResults").classList.remove("hidden");
+ $("foodList").innerHTML=pendingFoods.map((item,index)=>`
+  <div class="food-row">
+   <div><strong>${escapeHTML(item.name)}</strong>
+    <small>${escapeHTML(item.original||item.unit)} ${item.unknown?"• perlu estimasi manual":"• perkiraan porsi"}</small>
+   </div>
+   <div class="food-kcal">${item.unknown?"—":formatNumber(item.kcal)+" kcal"}</div>
+  </div>`).join("");
+ const unknown=pendingFoods.filter(item=>item.unknown).length;
+ if(unknown){
+  $("foodList").innerHTML+=`<p class="note">${unknown} menu belum dikenali. Tambahkan nama makanan ke daftar kode atau pilih estimasi manual sebelum menyimpan.</p>`;
+ }
+}
+
+/* =========================================================
+   CATATAN HARIAN DAN RINGKASAN
+   ========================================================= */
+function addPendingFoods(){
+ const known=pendingFoods.filter(item=>!item.unknown);
+ if(known.length===0){
+  alert("Belum ada makanan yang dikenali. Coba gunakan nama makanan yang lebih umum.");
+  return;
+ }
+ dailyFoods=dailyFoods.concat(known.map(item=>({
+  name:item.name,kcal:item.kcal,time:new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})
+ })));
+ saveDiary();
+ renderSummary();
+ $("foodInput").value="";
+ $("foodResults").classList.add("hidden");
+ pendingFoods=[];
+}
+function totalEaten(){
+ return dailyFoods.reduce((sum,item)=>sum+Number(item.kcal||0),0);
+}
+function renderSummary(){
+ const eaten=totalEaten();
+ $("eaten").textContent=formatNumber(eaten);
+ $("target").textContent=currentTarget?formatNumber(currentTarget):"—";
+ $("remaining").textContent=currentTarget?formatNumber(Math.max(0,currentTarget-eaten)):"—";
+ const percent=currentTarget?Math.min(100,eaten/currentTarget*100):0;
+ $("progressBar").style.width=percent+"%";
+ $("progressText").textContent=currentTarget
+  ?`${formatNumber(percent)}% dari target harian. ${eaten>currentTarget?"Konsumsi sudah melewati target estimasi.": "Terus pantau pola makan dan rasa lapar/kenyang."}`
+  :"Isi profil untuk menghitung target harian.";
+ $("diary").innerHTML=dailyFoods.length?dailyFoods.map((item,index)=>`
+  <div class="food-row">
+   <div><strong>${escapeHTML(item.name)}</strong><small>${escapeHTML(item.time||"Hari ini")}</small></div>
+   <div style="display:flex;align-items:center;gap:8px">
+    <span class="food-kcal">${formatNumber(item.kcal)} kcal</span>
+    <button class="secondary" style="padding:5px 8px" onclick="removeFood(${index})" aria-label="Hapus makanan">×</button>
+   </div>
+  </div>`).join(""):'<p class="muted">Belum ada makanan yang dicatat hari ini.</p>';
+}
+function removeFood(index){
+ dailyFoods.splice(index,1);
+ saveDiary();
+ renderSummary();
+}
+function resetDiary(){
+ if(!confirm("Hapus semua catatan makanan hari ini?"))return;
+ dailyFoods=[];
+ saveDiary();
+ renderSummary();
+}
+
+/* =========================================================
+   ESTIMASI AKTIVITAS DENGAN MET
+   ========================================================= */
+function calculateExercise(){
+ const weight=currentProfile?currentProfile.weight:numberValue("weight");
+ const duration=numberValue("duration");
+ const met=numberValue("exercise");
+ if(!weight||weight<30){
+  alert("Isi berat badan di bagian profil terlebih dahulu.");
+  return;
+ }
+ if(!duration||duration<1){
+  alert("Masukkan durasi aktivitas yang valid.");
+  return;
+ }
+ const calories=met*3.5*weight/200*duration;
+ const activityName=$("exercise").selectedOptions[0].text;
+ $("exerciseResult").textContent="Perkiraan energi: "+formatNumber(calories)+" kcal";
+ $("exerciseAdvice").textContent=`${activityName} selama ${duration} menit diperkirakan menggunakan sekitar ${formatNumber(calories)} kcal. Angka sebenarnya dapat berbeda menurut intensitas, kondisi tubuh, dan kebugaran.`;
+}
+
+/* =========================================================
+   TIPS BERDASARKAN TUJUAN
+   ========================================================= */
+function renderTips(){
+ const goal=getGoal();
+ let content="";
+ if(goal==="gain"){
+  content=`
+   <strong>Fokus menaikkan berat badan secara bertahap</strong>
+   <p>Target awal aplikasi sekitar 250 kcal di atas kebutuhan pemeliharaan. Tambahkan porsi secara konsisten, pilih makanan padat gizi, dan sertakan protein di setiap waktu makan.</p>
+   <p style="margin-top:8px">Aktivitas: latihan beban 2–4 kali per minggu dengan pemulihan cukup. Jogging tetap boleh dilakukan sesuai kemampuan.</p>`;
+ }else if(goal==="lose"){
+  content=`
+   <strong>Fokus menurunkan berat badan dengan aman</strong>
+   <p>Target awal aplikasi sekitar 300 kcal di bawah kebutuhan pemeliharaan. Utamakan makanan mengenyangkan seperti protein, sayur, buah, dan sumber karbohidrat berserat.</p>
+   <p style="margin-top:8px">Aktivitas: jalan cepat, bersepeda, berenang, atau latihan beban. Hindari diet ekstrem dan jangan mengejar pembakaran kalori berlebihan.</p>`;
+ }else{
+  content=`
+   <strong>Fokus mempertahankan berat badan</strong>
+   <p>Usahakan asupan rata-rata mendekati kebutuhan pemeliharaan. Pantau perubahan berat badan dalam beberapa minggu dan sesuaikan porsi bila tren berubah.</p>
+   <p style="margin-top:8px">Aktivitas: kombinasikan gerak harian, latihan kekuatan, dan kardio yang kamu nikmati.</p>`;
+ }
+ if(currentProfile){
+  content+=`<p style="margin-top:8px">Estimasi BMR: ${formatNumber(calculateBMR(currentProfile))} kcal/hari. Estimasi kebutuhan pemeliharaan: ${formatNumber(currentTDEE)} kcal/hari.</p>`;
+ }
+ $("goalTips").innerHTML=content;
+}
+
+/* =========================================================
+   EVENT LISTENERS
+   ========================================================= */
+$("calculateProfile").addEventListener("click",updateProfile);
+$("analyzeFood").addEventListener("click",analyzeFoodText);
+$("addFoods").addEventListener("click",addPendingFoods);
+$("clearInput").addEventListener("click",()=>{
+ $("foodInput").value="";
+ $("foodResults").classList.add("hidden");
+ pendingFoods=[];
+});
+$("resetDay").addEventListener("click",resetDiary);
+$("calculateExercise").addEventListener("click",calculateExercise);
+document.querySelectorAll('input[name="goal"]').forEach(radio=>{
+ radio.addEventListener("change",()=>{
+  if(currentProfile){
+   currentTarget=calculateTarget(currentTDEE,getGoal());
+   renderSummary();
+  }
+  renderTips();
+ });
+});
+
+/* =========================================================
+   INIT
+   ========================================================= */
+renderSummary();
+renderTips();
+</script>
+</body>
+</html>
